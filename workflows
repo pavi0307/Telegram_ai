@@ -1,0 +1,181 @@
+# Telegram AI Inventory Assistant Workflow
+
+## Purpose
+
+This workflow automates message processing between Telegram and an AI system. It retrieves inventory details, maintains conversation memory, sends email reports, and returns AI-generated responses back to the user.
+
+---
+
+## 1. Workflow Overview
+
+The workflow contains these nodes:
+
+1. Telegram Trigger
+2. AI Agent
+3. Simple Memory
+4. OpenAI Chat Model
+5. Inventory Data Node
+6. Gmail Send Email Node
+7. Send Telegram Message Node
+
+---
+
+## 2. Node-by-Node Explanation
+
+### 1. Telegram Trigger Node
+
+**File:** `telegramtrigger_node.png`
+
+**Function:**  
+Captures every new message sent by a user to the Telegram bot.
+
+**Details:**
+- Extracts `message.text`
+- Extracts `chat.id`
+- Identifies which user sent the message
+
+**Screenshot:**  
+![telegram-trigger](screenshots/telegramtrigger_node.png)
+
+---
+
+### 2. AI Agent Node
+
+**File:** `AI_agent_configration.png`
+
+**Function:**  
+Logic controller of the workflow. Takes system instructions, user's message, memory, and inventory references, then generates structured instructions for the AI model.
+
+**Includes:**
+- System Message
+- User input mapping: `{{$json.message.text}}`
+
+**Screenshot:**  
+![ai-agent](screenshots/AI_agent_configration.png)
+
+---
+
+### 3. Simple Memory Node
+
+**File:** `Simple_memorynide.png`
+
+**Function:**  
+Stores the last few messages for each user.
+
+**Purpose:**  
+Maintains conversation context for the AI.
+
+**Session ID:**  
+`{{$json.message.from.id}}`
+
+**Screenshot:**  
+![memory](screenshots/Simple_memorynide.png)
+
+---
+
+### 4. OpenAI Chat Model Node
+
+**File:** `OpenAI_chatmodelnode.png`
+
+**Function:**  
+Processes instructions from AI Agent and generates final response.
+
+**Model:** `gpt-4.1-mini`
+
+**Output:**
+- Final text reply
+- Optional email instructions
+- Optional inventory lookup instructions
+
+**Screenshot:**  
+![openai](screenshots/OpenAI_chatmodelnode.png)
+
+---
+
+### 5. Inventory Data Node
+
+**File:** `inventory_datanoesn.png`
+
+**Function:**  
+Retrieves rows from inventory Excel sheet when AI requests product information.
+
+**Purpose:**  
+Answers questions about:
+- Stock availability
+- Product details
+- Quantity remaining
+
+**Screenshot:**  
+![inventory](screenshots/inventory_datanoesn.png)
+
+---
+
+### 6. Gmail Send Email Node
+
+**File:** `Gmail_sendemailnode.png`
+
+**Function:**  
+Sends emails when AI generates email instructions.
+
+**Important:**  
+Email subject automatically chosen by AI per system message.
+
+**Screenshot:**  
+![gmail](screenshots/Gmail_sendemailnode.png)
+
+---
+
+### 7. Send Telegram Message Node
+
+**File:** `sendtelegrammsg_node.png`
+
+**Function:**  
+Sends final AI-generated reply back to user on Telegram.
+
+**Mappings:**
+- Chat ID: `{{$json["Telegram Trigger"].message.chat.id}}`
+- Text: `{{$json["AI Agent"].output}}`
+
+repo/
+├── README.md
+├── workflow.md
+└── screenshots/
+    ├── telegramtrigger_node.png
+    ├── AI_agent_configration.png
+    ├── Simple_memorynide.png
+    ├── OpenAI_chatmodelnode.png
+    ├── inventory_datanoesn.png
+    ├── Gmail_sendemailnode.png
+    └── sendtelegrammsg_node.png
+---
+
+## 3. Workflow Flow Summary
+
+1. User sends message on Telegram
+2. Telegram Trigger captures it
+3. AI Agent reads System Message + User Message + Memory
+4. Simple Memory provides conversation history
+5. AI Agent decides action:
+   - Return text reply
+   - Retrieve inventory
+   - Send email
+6. OpenAI generates final message
+7. Inventory retrieves data if needed
+8. Gmail sends reports if instructed
+9. Final message delivered via Telegram
+10. Memory updates for next interaction
+
+---
+
+## 4. How to Run This Workflow
+
+1. Import workflow JSON into n8n
+2. Add Telegram Bot credentials
+3. Add Gmail credentials
+4. Upload/connect inventory file (`inventory.xlsx`)
+5. Activate workflow
+6. Test by messaging your Telegram bot
+
+---
+
+This documentation follows n8n best practices with clear node naming, detailed explanations, and visual references for easy workflow understanding and maintenance.[web:28][web:32]
